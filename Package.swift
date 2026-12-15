@@ -5,10 +5,10 @@ import PackageDescription
 let useLocalBinary = false   // ← 手元のファイル（GitHubに直接コミットする実ファイル）を使う設定
 
 // CI will replace the nils with the actual values when building a release
-let version: String = "0.9.0"
+let version: String = "0.10.0"
 let binaryURL: String =
     "https://github.com/papagrationbiz-sketch/valhalla-mobile/releases/download/\(version)/valhalla-wrapper.xcframework.zip"
-let binaryChecksum: String = "9f29d8ab0208e8e0dc4e88c27088bb5596bbdff1e07ed56bb8ef21f6dfb26595"
+let binaryChecksum: String = "d9e9c183d6225002bbf2461260146f6e971e7611e15c69d89b1b8fe3f384d162"
 
 // Binary target 設定
 var binaryTarget: Target = .binaryTarget(
