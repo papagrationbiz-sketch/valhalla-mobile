@@ -73,7 +73,7 @@ jobs:
           sed -i '' 's|^let useLocalBinary = false|let useLocalBinary = true|' Package.swift
           git diff --stat -- Package.swift
 
-      - name: Run the contract and performance tests
+      - name: Run the contract, performance and path_edges tests
         shell: bash
         run: |
           xcodebuild test \
@@ -81,6 +81,7 @@ jobs:
             -destination 'platform=iOS Simulator,name=iPhone 16' \
             -only-testing:ValhallaTests/ContractTests \
             -only-testing:ValhallaTests/PerformanceTests \
+            -only-testing:ValhallaTests/TestValhallaWithTar/testRoutePathEdges \
             -derivedDataPath "${RUNNER_TEMP}/DerivedData"
 
       - name: Record the engine commit

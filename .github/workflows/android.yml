@@ -452,5 +452,5 @@ jobs:
             scripts/create_xcframework.sh \
             scripts/write_xcframework_spm.sh \
             version.txt
-          test "$(git rev-parse HEAD:src/valhalla)" = "d161fbb52dcc5aa00216b0f7930586208db8c57b"
+          test "$(git rev-parse HEAD:src/valhalla)" = "193abd49babc4d9b9bd670ebcf2f65adbdba60c3"
           swift package dump-package >/dev/null

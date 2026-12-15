@@ -90,16 +90,26 @@ final class TestValhallaWithTar: XCTestCase {
         let edges = try XCTUnwrap(leg["path_edges"] as? [[String: Any]])
         XCTAssertFalse(edges.isEmpty)
 
-        for key in ["id", "road_class", "length", "begin_shape_index", "end_shape_index",
-                    "source_percent_along", "target_percent_along"] {
-            XCTAssertTrue(edges.allSatisfy { $0[key] != nil }, "every path edge needs \(key)")
-        }
-        XCTAssertEqual(edges.first?["begin_shape_index"] as? Int, 0)
-        for (previous, next) in zip(edges, edges.dropFirst()) {
-            XCTAssertEqual(previous["end_shape_index"] as? Int, next["begin_shape_index"] as? Int)
-        }
         let shapePointCount = try XCTUnwrap(leg["shape"] as? String).polyline6PointCount
-        XCTAssertEqual(edges.last?["end_shape_index"] as? Int, shapePointCount - 1)
+        var previousEnd = 0
+        for (index, edge) in edges.enumerated() {
+            // The seven fields GenNavi decodes, with the types it decodes them as.
+            let id = try XCTUnwrap(edge["id"] as? NSNumber, "id of edge \(index)")
+            XCTAssertGreaterThan(id.uint64Value, 0)
+            XCTAssertNotNil(edge["road_class"] as? String, "road_class of edge \(index)")
+            let length = try XCTUnwrap(edge["length"] as? Double, "length of edge \(index)")
+            XCTAssertGreaterThanOrEqual(length, 0)
+            let begin = try XCTUnwrap(edge["begin_shape_index"] as? Int, "begin of edge \(index)")
+            let end = try XCTUnwrap(edge["end_shape_index"] as? Int, "end of edge \(index)")
+            let source = try XCTUnwrap(edge["source_percent_along"] as? Double, "source of edge \(index)")
+            let target = try XCTUnwrap(edge["target_percent_along"] as? Double, "target of edge \(index)")
+
+            XCTAssertEqual(begin, previousEnd, "edge \(index) must start where the previous one ends")
+            XCTAssertLessThanOrEqual(begin, end)
+            XCTAssertTrue(0 <= source && source <= target && target <= 1, "percents of edge \(index)")
+            previousEnd = end
+        }
+        XCTAssertEqual(previousEnd, shapePointCount - 1, "the last edge must end at the last shape point")
     }
 
     private func firstLeg(_ json: String) throws -> [String: Any] {
